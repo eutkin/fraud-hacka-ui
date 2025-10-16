@@ -1,9 +1,11 @@
 import {NextResponse} from "next/server"
 import {v4 as uuidv4} from "uuid";
+import {randomInt} from "node:crypto";
 
 const mockRules = [
   {
     id: "r1a2b3c4-d5e6-f7g8-h9i0-j1k2l3m4n5o6",
+    number: 1,
     name: "Блокировка подозрительных транзакций",
     priority: 1,
     recommended_action: "DENY",
@@ -31,6 +33,7 @@ const mockRules = [
   },
   {
     id: "r2b3c4d5-e6f7-g8h9-i0j1-k2l3m4n5o6p7",
+    number: 2,
     name: "Проверка множественных попыток",
     priority: 2,
     recommended_action: "REVIEW",
@@ -58,6 +61,7 @@ const mockRules = [
   },
   {
     id: "r3c4d5e6-f7g8-h9i0-j1k2-l3m4n5o6p7q8",
+    number: 3,
     name: "Разрешение стандартных операций",
     priority: 3,
     recommended_action: "ALLOW",
@@ -87,6 +91,7 @@ export async function POST(request: Request) {
   const newId = uuidv4()
   mockRules.push({
     id: newId,
+    number: randomInt(100, 100000),
     ...body
   })
   return NextResponse.json({success: true, id: newId})

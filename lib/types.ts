@@ -21,6 +21,7 @@ export interface CorrelationFunction {
 
 export interface Rule {
   id: string
+  number: number | undefined,
   name: string
   priority: number
   recommended_action: "ALLOW" | "DENY" | "REVIEW"

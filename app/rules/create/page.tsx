@@ -22,6 +22,7 @@ export default function CreateRulePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [name, setName] = useState("")
+  const [number, setNumber] = useState()
   const [priority, setPriority] = useState("")
   const [recommendedAction, setRecommendedAction] = useState<"ALLOW" | "DENY" | "REVIEW">("ALLOW")
   const [condition, setCondition] = useState<ConditionNode>({
@@ -55,6 +56,7 @@ export default function CreateRulePage() {
   const handleSave = () => {
     createMutation.mutate({
       name,
+      number,
       priority: Number.parseInt(priority),
       recommended_action: recommendedAction,
       condition,

@@ -43,6 +43,10 @@ export default function RulesPage() {
       label: "Приоритет",
     },
     {
+      key: "number",
+      label: "Номер правила"
+    },
+    {
       key: "recommended_action",
       label: "Рекомендуемое действие",
       render: (value: "ALLOW" | "DENY" | "REVIEW") => <ActionBadge action={value} />,
