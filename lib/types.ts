@@ -11,7 +11,8 @@ export interface Correlation {
   name: string
   calculation_function: string
   corr_attribute: string // Changed from boolean to string (UUID of attribute)
-  time_window_seconds?: number // Added time window field
+  time_window_seconds: number // Added time window field
+  history_filter: ConditionNode
 }
 
 export interface CorrelationFunction {

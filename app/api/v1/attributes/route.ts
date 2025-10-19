@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-const mockAttributes = [
+export const mockAttributes = [
   {
     id: "06aa77f7-57fb-44dc-b229-d5dac2a1d2bd",
     name: "Клиентский ID транзакции",

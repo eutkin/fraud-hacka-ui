@@ -53,22 +53,17 @@ export default function CorrelationEditPage() {
     queryFn: fetchCorrelationFunctions,
   })
 
-  const correlation = correlations.find((c) => c.id === id)
+  const correlation = correlations.find((c) => c.id === id)!!
 
-  const [name, setName] = useState("")
-  const [calculationFunction, setCalculationFunction] = useState("")
-  const [corrAttribute, setCorrAttribute] = useState("")
-  const [timeWindowSeconds, setTimeWindowSeconds] = useState(3600)
-  const [condition, setCondition] = useState<ConditionNode>({
-    type: "node",
-    id: "root",
-    logic: "AND",
-    children: [],
-  })
+  const [name, setName] = useState(correlation.name)
+  const [calculationFunction, setCalculationFunction] = useState(correlation.calculation_function)
+  const [corrAttribute, setCorrAttribute] = useState(correlation.corr_attribute)
+  const [timeWindowSeconds, setTimeWindowSeconds] = useState(correlation.time_window_seconds)
+  const [historyFilter, setHistoryFilter] = useState<ConditionNode>(correlation.history_filter)
 
   const [nameError, setNameError] = useState<string | null>(null)
   const [functionError, setFunctionError] = useState<string | null>(null)
-  const [conditionError, setConditionError] = useState<string | null>(null)
+  const [historyFilterError, setHistoryFilterError] = useState<string | null>(null)
   const [timeWindowError, setTimeWindowError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -77,7 +72,7 @@ export default function CorrelationEditPage() {
       setCalculationFunction(correlation.calculation_function)
       setCorrAttribute(correlation.corr_attribute)
       setTimeWindowSeconds(correlation.time_window_seconds)
-      setCondition(correlation.condition)
+      setHistoryFilter(correlation.history_filter)
     }
   }, [correlation])
 
@@ -113,9 +108,9 @@ export default function CorrelationEditPage() {
   }
 
   const handleConditionChange = (value: ConditionNode) => {
-    setCondition(value)
+    setHistoryFilter(value)
     const error = validateCondition(value)
-    setConditionError(error)
+    setHistoryFilterError(error)
   }
 
   const handleTimeWindowChange = (value: number) => {
@@ -129,12 +124,12 @@ export default function CorrelationEditPage() {
 
     const nameErr = validateCorrelationName(name)
     const functionErr = calculationFunction ? null : "Выберите функцию расчета"
-    const conditionErr = validateCondition(condition)
+    const conditionErr = validateCondition(historyFilter)
     const timeWindowErr = validateTimeWindow(timeWindowSeconds)
 
     setNameError(nameErr)
     setFunctionError(functionErr)
-    setConditionError(conditionErr)
+    setHistoryFilterError(conditionErr)
     setTimeWindowError(timeWindowErr)
 
     if (nameErr || functionErr || conditionErr || timeWindowErr) {
@@ -150,7 +145,7 @@ export default function CorrelationEditPage() {
       name,
       calculation_function: calculationFunction,
       time_window_seconds: timeWindowSeconds,
-      condition,
+      history_filter : historyFilter,
     })
   }
 
@@ -238,8 +233,8 @@ export default function CorrelationEditPage() {
                 <CardTitle>Исторический фильтр</CardTitle>
               </CardHeader>
               <CardContent>
-                <ConditionBuilder value={condition} onChange={handleConditionChange} attributes={attributes} />
-                {conditionError && <p className="text-sm text-red-500 mt-2">{conditionError}</p>}
+                <ConditionBuilder value={historyFilter} onChange={handleConditionChange} attributes={attributes} />
+                {historyFilterError && <p className="text-sm text-red-500 mt-2">{historyFilterError}</p>}
               </CardContent>
             </Card>
 

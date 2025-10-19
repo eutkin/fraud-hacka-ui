@@ -46,21 +46,6 @@ export default function CorrelationCardPage() {
     )
   }
 
-  // Mock condition for display
-  const mockCondition = {
-    type: "node" as const,
-    id: "root",
-    logic: "AND" as const,
-    children: [
-      {
-        type: "leaf" as const,
-        id: "1",
-        left: ":Канал:",
-        operator: "=" as const,
-        right: '"WEB"',
-      },
-    ],
-  }
 
   return (
     <ProtectedRoute>
@@ -112,7 +97,7 @@ export default function CorrelationCardPage() {
                 <div className="space-y-2">
                   <Label className="text-base">Исторический фильтр</Label>
                   <div className="mt-2">
-                    <ConditionBuilder value={mockCondition} onChange={() => {
+                    <ConditionBuilder value={correlation.history_filter} onChange={() => {
                     }} attributes={attributes} readOnly/>
                   </div>
                 </div>

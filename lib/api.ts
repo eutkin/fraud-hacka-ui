@@ -28,7 +28,7 @@ export async function createCorrelation(data: Omit<Correlation, "id">): Promise<
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
-  if (!response.ok) throw new Error("Failed to create correlation attribute")
+  if (!response.ok) throw new Error("Failed to create correlation")
   return response.json()
 }
 

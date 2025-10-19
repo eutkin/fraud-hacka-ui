@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ConditionBuilder } from "@/components/condition-builder"
 import { TimeWindowInput } from "@/components/time-window-input"
-import { fetchAttributes, fetchCorrelationFunctions, createCorrelationAttribute } from "@/lib/api"
+import {fetchAttributes, fetchCorrelationFunctions, createCorrelation} from "@/lib/api"
 import { validateCorrelationName, validateCondition, validateTimeWindow } from "@/lib/validation"
 import { useToast } from "@/hooks/use-toast"
 import type { ConditionNode } from "@/lib/types"
@@ -29,7 +29,7 @@ export default function CreateCorrelationPage() {
   const [calculationFunction, setCalculationFunction] = useState("")
   const [corrAttribute, setCorrAttribute] = useState("")
   const [timeWindowSeconds, setTimeWindowSeconds] = useState(3600)
-  const [condition, setCondition] = useState<ConditionNode>({
+  const [historyFilter, setHistoryFilter] = useState<ConditionNode>({
     type: "node",
     id: uuidv4(),
     logic: "AND",
@@ -66,9 +66,8 @@ export default function CreateCorrelationPage() {
   })
 
   const createMutation = useMutation({
-    mutationFn: createCorrelationAttribute,
-    onSuccess: (data) => {
-      console.log("[v0] Correlation created, id:", data.id)
+    mutationFn: createCorrelation,
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["correlation-attributes"] })
       toast({
         title: "Успешно",
@@ -102,7 +101,7 @@ export default function CreateCorrelationPage() {
   }
 
   const handleConditionChange = (value: ConditionNode) => {
-    setCondition(value)
+    setHistoryFilter(value)
     const error = validateCondition(value)
     setConditionError(error)
   }
@@ -117,7 +116,7 @@ export default function CreateCorrelationPage() {
     const nameErr = validateCorrelationName(name)
     const functionErr = calculationFunction ? null : "Выберите функцию расчета"
     const attributeErr = corrAttribute ? null : "Выберите атрибут корреляции"
-    const conditionErr = validateCondition(condition)
+    const conditionErr = validateCondition(historyFilter)
     const timeWindowErr = validateTimeWindow(timeWindowSeconds)
 
     setNameError(nameErr)
@@ -140,7 +139,7 @@ export default function CreateCorrelationPage() {
       calculation_function: calculationFunction,
       corr_attribute: corrAttribute,
       time_window_seconds: timeWindowSeconds,
-      condition,
+      history_filter: historyFilter,
     })
   }
 
@@ -228,7 +227,7 @@ export default function CreateCorrelationPage() {
                 <CardTitle>Исторический фильтр</CardTitle>
               </CardHeader>
               <CardContent>
-                <ConditionBuilder value={condition} onChange={handleConditionChange} attributes={attributes} />
+                <ConditionBuilder value={historyFilter} onChange={handleConditionChange} attributes={attributes} />
                 {conditionError && <p className="text-sm text-red-500 mt-2">{conditionError}</p>}
               </CardContent>
             </Card>
