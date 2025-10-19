@@ -10,17 +10,17 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { ActionBadge } from "@/components/action-badge"
 import { ConditionBuilder } from "@/components/condition-builder"
-import { fetchRules, fetchAttributes } from "@/lib/api"
-import { ArrowLeft } from "lucide-react"
+import {fetchRules, fetchAttributes, fetchRuleById} from "@/lib/api"
+import {ArrowLeft, Pencil} from "lucide-react"
 
 export default function RuleCardPage() {
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
 
-  const { data: rules = [] } = useQuery({
-    queryKey: ["rules"],
-    queryFn: fetchRules,
+  const { data: rule } = useQuery({
+    queryKey: ["rules", "rule-by-id"],
+    queryFn: () => fetchRuleById(id),
   })
 
   const { data: attributes = [] } = useQuery({
@@ -28,7 +28,7 @@ export default function RuleCardPage() {
     queryFn: () => fetchAttributes(),
   })
 
-  const rule = rules.find((r) => r.id === id)
+
 
   if (!rule) {
     return (
@@ -55,6 +55,10 @@ export default function RuleCardPage() {
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <h1 className="text-3xl font-bold">Карточка Правила</h1>
+              <Button onClick={() => router.push(`/rules/${id}/edit`)}>
+                <Pencil className="h-4 w-4 mr-2"/>
+                Редактировать
+              </Button>
             </div>
 
             <Card>
