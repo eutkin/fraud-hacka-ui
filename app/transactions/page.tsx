@@ -117,7 +117,7 @@ export default function TransactionsPage() {
                         <TableCell>{new Date(transaction.timestamp).toLocaleString("ru-RU")}</TableCell>
                         {corrAttributes.slice(0, 3).map((attr) => (
                           <TableCell key={attr.name} className="max-w-[200px] truncate">
-                            {String(transaction[attr.name] ?? "-")}
+                            <FieldWithCopy textToCopy={String(transaction[attr.name] ?? "-")}/>
                           </TableCell>
                         ))}
                       </TableRow>
