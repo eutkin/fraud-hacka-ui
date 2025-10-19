@@ -1,29 +1,29 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
-import { useParams, useRouter } from "next/navigation"
-import { AppHeader } from "@/components/app-header"
-import { AppFooter } from "@/components/app-footer"
-import { ProtectedRoute } from "@/components/protected-route"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
-import { ConditionBuilder } from "@/components/condition-builder"
-import { TimeWindowInput } from "@/components/time-window-input"
-import { fetchCorrelations, fetchAttributes } from "@/lib/api"
-import { ArrowLeft } from "lucide-react"
+import {useQuery} from "@tanstack/react-query"
+import {useParams, useRouter} from "next/navigation"
+import {AppHeader} from "@/components/app-header"
+import {AppFooter} from "@/components/app-footer"
+import {ProtectedRoute} from "@/components/protected-route"
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
+import {Label} from "@/components/ui/label"
+import {Button} from "@/components/ui/button"
+import {ConditionBuilder} from "@/components/condition-builder"
+import {TimeWindowInput} from "@/components/time-window-input"
+import {fetchCorrelations, fetchAttributes} from "@/lib/api"
+import {ArrowLeft, Pencil} from "lucide-react"
 
 export default function CorrelationCardPage() {
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
 
-  const { data: correlations = [] } = useQuery({
+  const {data: correlations = []} = useQuery({
     queryKey: ["correlations"],
     queryFn: fetchCorrelations,
   })
 
-  const { data: attributes = [] } = useQuery({
+  const {data: attributes = []} = useQuery({
     queryKey: ["attributes"],
     queryFn: () => fetchAttributes(),
   })
@@ -36,11 +36,11 @@ export default function CorrelationCardPage() {
     return (
       <ProtectedRoute>
         <div className="flex min-h-screen flex-col">
-          <AppHeader />
+          <AppHeader/>
           <main className="flex-1 container py-6">
             <p>Корреляция не найдена</p>
           </main>
-          <AppFooter />
+          <AppFooter/>
         </div>
       </ProtectedRoute>
     )
@@ -65,15 +65,22 @@ export default function CorrelationCardPage() {
   return (
     <ProtectedRoute>
       <div className="flex min-h-screen flex-col">
-        <AppHeader />
+        <AppHeader/>
         <main className="flex-1 container py-6 max-w-4xl">
           <div className="space-y-6">
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => router.push("/correlations")}>
-                <ArrowLeft className="h-5 w-5" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="icon" onClick={() => router.push("/correlations")}>
+                  <ArrowLeft className="h-5 w-5"/>
+                </Button>
+                <h1 className="text-3xl font-bold">Карточка Корреляции</h1>
+              </div>
+              <Button onClick={() => router.push(`/correlations/${id}/edit`)}>
+                <Pencil className="h-4 w-4 mr-2"/>
+                Редактировать
               </Button>
-              <h1 className="text-3xl font-bold">Карточка Корреляции</h1>
             </div>
+
 
             <Card>
               <CardHeader>
@@ -105,7 +112,8 @@ export default function CorrelationCardPage() {
                 <div className="space-y-2">
                   <Label className="text-base">Исторический фильтр</Label>
                   <div className="mt-2">
-                    <ConditionBuilder value={mockCondition} onChange={() => {}} attributes={attributes} readOnly />
+                    <ConditionBuilder value={mockCondition} onChange={() => {
+                    }} attributes={attributes} readOnly/>
                   </div>
                 </div>
               </CardContent>
@@ -116,13 +124,14 @@ export default function CorrelationCardPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <TimeWindowInput value={correlation.time_window_seconds || 0} onChange={() => {}} readOnly />
+                  <TimeWindowInput value={correlation.time_window_seconds || 0} onChange={() => {
+                  }} readOnly/>
                 </div>
               </CardContent>
             </Card>
           </div>
         </main>
-        <AppFooter />
+        <AppFooter/>
       </div>
     </ProtectedRoute>
   )

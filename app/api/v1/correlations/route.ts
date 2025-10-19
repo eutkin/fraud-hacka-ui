@@ -35,5 +35,5 @@ export async function POST(request: Request) {
   mockCorrelations.push({ id: newId,
     ...body})
   console.log("Create new correlations", {id : newId, ...body})
-  return NextResponse.json({ success: true, id: newId })
+  return NextResponse.json({ id: newId })
 }
