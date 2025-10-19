@@ -23,6 +23,7 @@ export default function TransactionsPage() {
     queryFn: () => fetchAttributes(),
   })
 
+  // todo проблема производительности, некритично. Проще отфильтровать ранее полученные атрибуты
   const {data: corrAttributes = []} = useQuery({
     queryKey: ["attributes", "corr"],
     queryFn: () => fetchAttributes(true),
@@ -33,14 +34,6 @@ export default function TransactionsPage() {
     queryFn: fetchTransactions,
     refetchInterval: 15000,
   })
-
-  const attributeMap = useMemo(() => {
-    const map = new Map<string, string>()
-    allAttributes.forEach((attr) => {
-      map.set(attr.id, attr.name)
-    })
-    return map
-  }, [allAttributes])
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((transaction) => {
@@ -73,7 +66,7 @@ export default function TransactionsPage() {
                       <FilterInput
                         value={filters["id"] || ""}
                         onChange={(newValue) => setFilters({...filters, id: newValue})}
-                        label="ID"
+                        label="id"
                         placeholder="Фильтр..."
                       />
                     </TableHead>
@@ -81,15 +74,15 @@ export default function TransactionsPage() {
                       <FilterInput
                         value={filters["timestamp"] || ""}
                         onChange={(newValue) => setFilters({...filters, timestamp: newValue})}
-                        label="Время проведения транзакции"
+                        label="timestamp"
                         placeholder="Фильтр..."
                       />
                     </TableHead>
                     {corrAttributes.slice(0, 3).map((attr) => (
-                      <TableHead key={attr.id}>
+                      <TableHead key={attr.name}>
                         <FilterInput
-                          value={filters[attr.id] || ""}
-                          onChange={(newValue) => setFilters({...filters, [attr.id]: newValue})}
+                          value={filters[attr.name] || ""}
+                          onChange={(newValue) => setFilters({...filters, [attr.name]: newValue})}
                           label={attr.name}
                           placeholder="Фильтр..."
                         />
@@ -123,8 +116,8 @@ export default function TransactionsPage() {
                         </TableCell>
                         <TableCell>{new Date(transaction.timestamp).toLocaleString("ru-RU")}</TableCell>
                         {corrAttributes.slice(0, 3).map((attr) => (
-                          <TableCell key={attr.id} className="max-w-[200px] truncate">
-                            {String(transaction[attr.id] ?? "-")}
+                          <TableCell key={attr.name} className="max-w-[200px] truncate">
+                            {String(transaction[attr.name] ?? "-")}
                           </TableCell>
                         ))}
                       </TableRow>

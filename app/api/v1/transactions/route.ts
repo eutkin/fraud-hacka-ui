@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server"
+import { v4 as uuidv4} from "uuid"
+import {randomInt} from "crypto";
 
 function generateRandomString(length: number) {
   return Math.random()
@@ -25,16 +27,18 @@ const mockTransactions = Array.from({ length: 50 }, (_, i) => {
   const timestamp = new Date(Date.now() - Math.random() * 86400000).toISOString()
 
   return {
-    id: `t${i}-${generateRandomString(8)}`,
+    id: uuidv4(),
     timestamp,
-    "06aa77f7-57fb-44dc-b229-d5dac2a1d2bd": generateRandomString(16), // Клиентский ID транзакции
-    "1a2b3c4d-5e6f-7g8h-9i0j-k1l2m3n4o5p6": eventTypes[Math.floor(Math.random() * eventTypes.length)], // Тип события
-    "2b3c4d5e-6f7g-8h9i-0j1k-l2m3n4o5p6q7": channels[Math.floor(Math.random() * channels.length)], // Канал
-    "3c4d5e6f-7g8h-9i0j-1k2l-m3n4o5p6q7r8": timestamp, // Время совершения транзакции
-    "4d5e6f7g-8h9i-0j1k-2l3m-n4o5p6q7r8s9": Math.floor(Math.random() * 10000000), // Сумма транзакции (в копейках)
-    "5e6f7g8h-9i0j-1k2l-3m4n-o5p6q7r8s9t0": generateDPAN(), // Идентификатор клиента (DPAN)
-    "6f7g8h9i-0j1k-2l3m-4n5o-p6q7r8s9t0u1": generateBankAccount(), // Номер счета получателя
-    "7g8h9i0j-1k2l-3m4n-5o6p-q7r8s9t0u1v2": generateRandomString(32), // Идентификатор устройства
+    "transaction_id": generateRandomString(16), // Клиентский ID транзакции
+    "transaction_type": eventTypes[Math.floor(Math.random() * eventTypes.length)], // Тип события
+    "payment_channel": channels[Math.floor(Math.random() * channels.length)], // Канал
+    "amount": Math.floor(Math.random() * 10000000), // Сумма транзакции (в копейках)
+    "sender_account": generateDPAN(), // Идентификатор клиента (DPAN)
+    "receiver_account": generateBankAccount(), // Номер счета получателя
+    "device_hash": generateRandomString(32), // Идентификатор устройства
+    "ip_address": `${randomInt(10, 127)}.${randomInt(10, 127)}.${randomInt(10, 127)}.${randomInt(10, 127)}`,
+    "velocity_score": -0.21,
+    "location": "Moscow"
   }
 })
 

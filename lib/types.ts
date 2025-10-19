@@ -1,5 +1,4 @@
 export interface Attribute {
-  id: string
   name: string
   type: "string" | "int" | "float"
   corr: boolean

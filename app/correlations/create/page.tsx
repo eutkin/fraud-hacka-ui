@@ -210,7 +210,7 @@ export default function CreateCorrelationPage() {
                       </SelectTrigger>
                       <SelectContent>
                         {corrAttributes.map((attr) => (
-                          <SelectItem key={attr.id} value={attr.id}>
+                          <SelectItem key={attr.name} value={attr.name}>
                             {attr.name}
                           </SelectItem>
                         ))}

@@ -30,7 +30,7 @@ export default function CorrelationCardPage() {
 
   const correlation = correlations.find((c) => c.id === id)
 
-  const corrAttribute = attributes.find((attr) => attr.id === correlation?.corr_attribute)
+  const corrAttribute = attributes.find((attr) => attr.name === correlation?.corr_attribute)
 
   if (!correlation) {
     return (
