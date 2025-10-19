@@ -11,10 +11,6 @@ import { CheckCircle2, XCircle } from "lucide-react"
 
 const columns: Column<Attribute>[] = [
   {
-    key: "id",
-    label: "ID",
-  },
-  {
     key: "name",
     label: "Имя",
     sortable: true,
@@ -34,6 +30,10 @@ const columns: Column<Attribute>[] = [
         <XCircle className="h-5 w-5 text-muted-foreground" />
       ),
   },
+  {
+    key: "group",
+    label: "Группа атрибутов"
+  }
 ]
 
 export default function AttributesPage() {

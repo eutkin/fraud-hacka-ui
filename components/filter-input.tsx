@@ -10,6 +10,14 @@ interface FilterInputProps {
   // Можно добавить другие пропсы, например, className для стилизации
 }
 
+/**
+ * Компонент фильтра с кнопкой очистки
+ * @param value
+ * @param onChange
+ * @param placeholder
+ * @param label
+ * @constructor
+ */
 export function FilterInput({value, onChange, placeholder, label}: FilterInputProps) {
 
   const handleClear = () => {

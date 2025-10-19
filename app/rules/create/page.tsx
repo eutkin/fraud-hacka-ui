@@ -14,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ConditionBuilder } from "@/components/condition-builder"
 import { ActionBadge } from "@/components/action-badge"
 import { fetchAttributes, createRule } from "@/lib/api"
+import { validateRuleName, validatePriority, validateCondition } from "@/lib/validation"
+import { useToast } from "@/hooks/use-toast"
 import type { ConditionNode } from "@/lib/types"
 import { v4 as uuidv4 } from "uuid"
 import { ArrowLeft } from "lucide-react"
@@ -21,7 +23,9 @@ import { ArrowLeft } from "lucide-react"
 export default function CreateRulePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const { toast } = useToast()
   const [name, setName] = useState("")
+  const [number, setNumber] = useState()
   const [priority, setPriority] = useState("")
   const [recommendedAction, setRecommendedAction] = useState<"ALLOW" | "DENY" | "REVIEW">("ALLOW")
   const [condition, setCondition] = useState<ConditionNode>({
@@ -39,6 +43,10 @@ export default function CreateRulePage() {
     ],
   })
 
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [priorityError, setPriorityError] = useState<string | null>(null)
+  const [conditionError, setConditionError] = useState<string | null>(null)
+
   const { data: attributes = [] } = useQuery({
     queryKey: ["attributes"],
     queryFn: () => fetchAttributes(),
@@ -46,15 +54,62 @@ export default function CreateRulePage() {
 
   const createMutation = useMutation({
     mutationFn: createRule,
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ["rules"]})
+      onSuccess: (data) => {
+        queryClient.invalidateQueries({ queryKey: ["rules"] })
+        toast({
+          title: "Успешно",
+          description: "Правило создано",
+        })
       router.push("/rules")
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось создать правило",
+        variant: "destructive",
+      })
     },
   })
 
+  const handleNameChange = (value: string) => {
+    setName(value)
+    const error = validateRuleName(value)
+    setNameError(error)
+  }
+
+  const handlePriorityChange = (value: string) => {
+    setPriority(value)
+    const error = validatePriority(value)
+    setPriorityError(error)
+  }
+
+  const handleConditionChange = (value: ConditionNode) => {
+    setCondition(value)
+    const error = validateCondition(value)
+    setConditionError(error)
+  }
+
   const handleSave = () => {
+    const nameErr = validateRuleName(name)
+    const priorityErr = validatePriority(priority)
+    const conditionErr = validateCondition(condition)
+
+    setNameError(nameErr)
+    setPriorityError(priorityErr)
+    setConditionError(conditionErr)
+
+    if (nameErr || priorityErr || conditionErr) {
+      toast({
+        title: "Ошибка валидации",
+        description: "Пожалуйста, исправьте ошибки в форме",
+        variant: "destructive",
+      })
+      return
+    }
+
     createMutation.mutate({
       name,
+      number,
       priority: Number.parseInt(priority),
       recommended_action: recommendedAction,
       condition,
@@ -83,7 +138,13 @@ export default function CreateRulePage() {
                   <Label htmlFor="name" className="text-base">
                     Имя
                   </Label>
-                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    className={`max-w-md ${nameError ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+                  />
+                  {nameError && <p className="text-sm text-red-500">{nameError}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -94,9 +155,11 @@ export default function CreateRulePage() {
                     id="priority"
                     type="number"
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value)}
-                    placeholder="1"
+                    onChange={(e) => handlePriorityChange(e.target.value)}
+                    placeholder=""
+                    className={`max-w-xs ${priorityError ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                   />
+                  {priorityError && <p className="text-sm text-red-500">{priorityError}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -137,7 +200,8 @@ export default function CreateRulePage() {
                 <div className="space-y-2">
                   <Label className="text-base">Условие сработки</Label>
                   <div className="mt-2">
-                    <ConditionBuilder value={condition} onChange={setCondition} attributes={attributes} />
+                    <ConditionBuilder value={condition} onChange={handleConditionChange} attributes={attributes} />
+                    {conditionError && <p className="text-sm text-red-500 mt-2">{conditionError}</p>}
                   </div>
                 </div>
               </CardContent>
@@ -147,7 +211,9 @@ export default function CreateRulePage() {
               <Button variant="outline" onClick={() => router.push("/rules")}>
                 Отменить
               </Button>
-              <Button onClick={handleSave}>Сохранить</Button>
+              <Button onClick={handleSave} disabled={createMutation.isPending}>
+                {createMutation.isPending ? "Сохранение..." : "Сохранить"}
+              </Button>
             </div>
           </div>
         </main>

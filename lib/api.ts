@@ -22,13 +22,14 @@ export async function deleteCorrelation(id: string): Promise<void> {
   if (!response.ok) throw new Error("Failed to delete correlation attribute")
 }
 
-export async function createCorrelation(data: Omit<Correlation, "id">): Promise<void> {
+export async function createCorrelation(data: Omit<Correlation, "id">): Promise<{id : string}> {
   const response = await fetch(`${API_BASE}/correlations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
-  if (!response.ok) throw new Error("Failed to create correlation attribute")
+  if (!response.ok) throw new Error("Failed to create correlation")
+  return response.json()
 }
 
 export async function fetchCorrelationFunctions(): Promise<CorrelationFunction[]> {
@@ -50,13 +51,37 @@ export async function deleteRule(id: string): Promise<void> {
   if (!response.ok) throw new Error("Failed to delete rule")
 }
 
-export async function createRule(data: Omit<Rule, "id">): Promise<void> {
+export async function createRule(data: Omit<Rule, "id">): Promise<{id : string}> {
   const response = await fetch(`${API_BASE}/rules`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
   if (!response.ok) throw new Error("Failed to create rule")
+  return response.json()
+}
+
+export async function updateRule(id: string, data: Partial<Rule>): Promise<{ id: string; priority: number }> {
+  const response = await fetch(`${API_BASE}/rules/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  })
+  if (!response.ok) throw new Error("Failed to update rule")
+  return response.json()
+}
+
+export async function updateCorrelation(
+  id: string,
+  data: Partial<Correlation>,
+): Promise<{ id: string }> {
+  const response = await fetch(`${API_BASE}/correlations/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  })
+  if (!response.ok) throw new Error("Failed to update correlation attribute")
+  return response.json()
 }
 
 export async function fetchTransactions(): Promise<Transaction[]> {

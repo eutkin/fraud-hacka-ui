@@ -1,5 +1,4 @@
 export interface Attribute {
-  id: string
   name: string
   type: "string" | "int" | "float"
   corr: boolean
@@ -11,7 +10,8 @@ export interface Correlation {
   name: string
   calculation_function: string
   corr_attribute: string // Changed from boolean to string (UUID of attribute)
-  time_window_seconds?: number // Added time window field
+  time_window_seconds: number // Added time window field
+  history_filter: ConditionNode
 }
 
 export interface CorrelationFunction {
@@ -21,6 +21,7 @@ export interface CorrelationFunction {
 
 export interface Rule {
   id: string
+  number: number | undefined,
   name: string
   priority: number
   recommended_action: "ALLOW" | "DENY" | "REVIEW"

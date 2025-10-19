@@ -170,7 +170,7 @@ export function ConditionBuilder({value, onChange, attributes, readOnly = false}
           </SelectTrigger>
           <SelectContent>
             {attributes.map((attr) => (
-              <SelectItem key={attr.id} value={`:${attr.name}:`}>
+              <SelectItem key={attr.name} value={`:${attr.name}:`}>
                 {attr.name}
               </SelectItem>
             ))}

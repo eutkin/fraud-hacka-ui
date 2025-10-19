@@ -74,6 +74,11 @@ export default function RuleCardPage() {
                   </div>
 
                   <div className="space-y-2">
+                    <Label className="text-base font-semibold">Номер</Label>
+                    <p className="text-sm text-muted-foreground">{rule.number}</p>
+                  </div>
+
+                  <div className="space-y-2">
                     <Label className="text-base font-semibold">Рекомендуемое действие</Label>
                     <div className="mt-1">
                       <ActionBadge action={rule.recommended_action} />

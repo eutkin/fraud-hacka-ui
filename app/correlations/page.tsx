@@ -34,7 +34,7 @@ export default function CorrelationsPage() {
   const attributeMap = useMemo(() => {
     const map = new Map<string, string>()
     attributes.forEach((attr) => {
-      map.set(attr.id, attr.name)
+      map.set(attr.name, attr.name)
     })
     return map
   }, [attributes])

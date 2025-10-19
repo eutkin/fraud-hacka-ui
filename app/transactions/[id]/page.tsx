@@ -33,27 +33,26 @@ export default function TransactionCardPage() {
     queryFn: fetchRules,
   })
 
-  const transaction = transactions.find((t) => t.id === id)
+  // todo вот тут дефект производительности. Нужно вынести в Props
+  const transaction = transactions.find((t) => t.id === id)!!
 
   const groupedAttributes = useMemo(() => {
     if (!transaction) return {}
 
-    const groups: Record<string, Array<{ id: string; name: string; value: string; attribute: Attribute }>> = {}
+    const groups: Record<string, Array<{name: string; value: string;}>> = {}
 
     Object.entries(transaction)
       .filter(([key]) => key !== "id" && key !== "timestamp")
       .forEach(([key, value]) => {
-        const attribute = allAttributes.find((attr) => attr.id === key)
+        const attribute = allAttributes.find((attr) => attr.name === key)
         if (attribute) {
           const group = attribute.group
           if (!groups[group]) {
             groups[group] = []
           }
           groups[group].push({
-            id: key,
             name: attribute.name,
-            value: String(value),
-            attribute,
+            value: String(value)
           })
         }
       })
@@ -61,6 +60,10 @@ export default function TransactionCardPage() {
     return groups
   }, [transaction, allAttributes])
 
+  console.log(groupedAttributes)
+
+
+  // todo Вот здесь дефект, нужно сработки правил брать из транзакции
   const triggeredRules = useMemo(() => {
     return [...rules].sort((a, b) => a.priority - b.priority).slice(0, 3)
   }, [rules])
@@ -79,7 +82,7 @@ export default function TransactionCardPage() {
     )
   }
 
-  const groupOrder = ["О клиенте", "Об устройстве", "О карте", "О получателе", "Остальное"]
+  const groupOrder = ["О Клиенте", "Об Устройстве", "О Получателе", "Остальное"]
 
   return (
     <ProtectedRoute>
@@ -144,7 +147,7 @@ export default function TransactionCardPage() {
                   <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {attributes.map((attr) => (
-                        <div key={attr.id} className="rounded-lg border p-3 space-y-1">
+                        <div key={attr.name} className="rounded-lg border p-3 space-y-1">
                           <p className="text-sm font-medium">{attr.name}</p>
                           <p className="text-sm text-muted-foreground break-all">{attr.value}</p>
                         </div>
