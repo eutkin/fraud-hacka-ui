@@ -44,6 +44,12 @@ export async function fetchRules(): Promise<Rule[]> {
   return response.json()
 }
 
+export async function  fetchRuleById(id : string) : Promise<Rule> {
+  const response = await fetch(`${API_BASE}/rules/${id}`)
+  if (!response.ok) throw new Error("Failed to fetch rule")
+  return response.json()
+}
+
 export async function deleteRule(id: string): Promise<void> {
   const response = await fetch(`${API_BASE}/rules/${id}`, {
     method: "DELETE",
@@ -87,5 +93,11 @@ export async function updateCorrelation(
 export async function fetchTransactions(): Promise<Transaction[]> {
   const response = await fetch(`${API_BASE}/transactions`)
   if (!response.ok) throw new Error("Failed to fetch transactions")
+  return response.json()
+}
+
+export async function fetchTransactionById(id: string): Promise<Transaction> {
+  const response = await fetch(`${API_BASE}/transactions/${id}`)
+  if (!response.ok) throw new Error("Failed to fetch transaction")
   return response.json()
 }

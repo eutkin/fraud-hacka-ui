@@ -7,11 +7,12 @@ import {AppHeader} from "@/components/app-header"
 import {AppFooter} from "@/components/app-footer"
 import {ProtectedRoute} from "@/components/protected-route"
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
-import {fetchTransactions, fetchAttributes} from "@/lib/api"
+import {fetchTransactions, fetchAttributes, fetchRules} from "@/lib/api"
 import {IdCard} from "lucide-react";
 import {FilterInput} from "@/components/filter-input";
 import {Button} from "@/components/ui/button";
 import {FieldWithCopy} from "@/components/field-with-copy";
+import {Rule} from "@/lib/types";
 
 export default function TransactionsPage() {
   const router = useRouter()
@@ -23,17 +24,29 @@ export default function TransactionsPage() {
     queryFn: () => fetchAttributes(),
   })
 
-  // todo проблема производительности, некритично. Проще отфильтровать ранее полученные атрибуты
-  const {data: corrAttributes = []} = useQuery({
-    queryKey: ["attributes", "corr"],
-    queryFn: () => fetchAttributes(true),
-  })
+  const corrAttributes = allAttributes.filter(attribute => attribute.corr)
 
   const {data: transactions = []} = useQuery({
     queryKey: ["transactions"],
     queryFn: fetchTransactions,
     refetchInterval: 15000,
   })
+
+  const {data: rules = []} = useQuery({
+    queryKey: ["rules"],
+    queryFn: fetchRules,
+    refetchInterval: 15000,
+  })
+
+  console.log("rules from server", rules)
+
+  const rulesById: Record<string, Rule> = useMemo(() => {
+    const temp: Record<string, Rule> = {}
+    rules.forEach(rule => temp[rule.id] = rule)
+    return temp
+  }, [rules.length])
+
+  console.log("rules",rulesById)
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((transaction) => {
@@ -61,6 +74,14 @@ export default function TransactionsPage() {
                       <div className="space-y-2">
                         <div>Карточка</div>
                       </div>
+                    </TableHead>
+                    <TableHead>
+                      <FilterInput
+                        value={filters["main_rule"] || ""}
+                        onChange={(newValue) => setFilters({...filters, main_rule: newValue})}
+                        label="main_rule_id"
+                        placeholder="Фильтр..."
+                      />
                     </TableHead>
                     <TableHead>
                       <FilterInput
@@ -93,7 +114,7 @@ export default function TransactionsPage() {
                 <TableBody>
                   {filteredTransactions.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6 + corrAttributes.length} className="h-24 text-center">
+                      <TableCell colSpan={7 + corrAttributes.length} className="h-24 text-center">
                         Нет данных
                       </TableCell>
                     </TableRow>
@@ -110,6 +131,9 @@ export default function TransactionsPage() {
                               <IdCard size={48}/>
                             </Button>
                           </div>
+                        </TableCell>
+                        <TableCell className="font-mono text-s">
+                          <FieldWithCopy textToCopy={transaction.main_rule_id}/>
                         </TableCell>
                         <TableCell className="font-mono text-s">
                           <FieldWithCopy textToCopy={transaction.id}/>

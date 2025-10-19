@@ -56,7 +56,7 @@ export default function AttributesPage() {
                 <p className="text-muted-foreground">Загрузка...</p>
               </div>
             ) : (
-              <DataTable data={attributes} columns={columns} zebra />
+              <DataTable data={attributes.filter(attribute => !attribute.system)} columns={columns} zebra />
             )}
           </div>
         </main>

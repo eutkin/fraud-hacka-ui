@@ -2,14 +2,15 @@ export interface Attribute {
   name: string
   type: "string" | "int" | "float"
   corr: boolean
-  group: "О клиенте" | "Об устройстве" | "О карте" | "О получателе" | "Остальное"
+  group: "О клиенте" | "Об устройстве" | "О получателе" | "Остальное"
+  system: boolean
 }
 
 export interface Correlation {
   id: string
   name: string
   calculation_function: string
-  corr_attribute: string // Changed from boolean to string (UUID of attribute)
+  corr_attribute: string
   time_window_seconds: number // Added time window field
   history_filter: ConditionNode
 }
@@ -46,5 +47,6 @@ export type ConditionLeaf = {
 export type Transaction = {
   id: string
   timestamp: string
+  main_rule_id: string
   [key: string]: string | number
 }

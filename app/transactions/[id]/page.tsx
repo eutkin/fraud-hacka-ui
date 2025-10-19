@@ -9,7 +9,7 @@ import { ProtectedRoute } from "@/components/protected-route"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ActionBadge } from "@/components/action-badge"
-import { fetchTransactions, fetchAttributes, fetchRules } from "@/lib/api"
+import {fetchTransactions, fetchAttributes, fetchRules, fetchTransactionById, fetchRuleById} from "@/lib/api"
 import { ArrowLeft } from "lucide-react"
 import type { Attribute } from "@/lib/types"
 
@@ -18,9 +18,9 @@ export default function TransactionCardPage() {
   const router = useRouter()
   const id = params.id as string
 
-  const { data: transactions = [] } = useQuery({
+  const { data: transaction } = useQuery({
     queryKey: ["transactions"],
-    queryFn: fetchTransactions,
+    queryFn: () => fetchTransactionById(id),
   })
 
   const { data: allAttributes = [] } = useQuery({
@@ -28,13 +28,11 @@ export default function TransactionCardPage() {
     queryFn: () => fetchAttributes(),
   })
 
-  const { data: rules = [] } = useQuery({
-    queryKey: ["rules"],
-    queryFn: fetchRules,
+  const { data: rule } = useQuery({
+    queryKey: ["rules", "rule-by-id"],
+    queryFn: () => fetchRuleById(transaction?.main_rule_id as string),
+    enabled: !!transaction?.main_rule_id
   })
-
-  // todo вот тут дефект производительности. Нужно вынести в Props
-  const transaction = transactions.find((t) => t.id === id)!!
 
   const groupedAttributes = useMemo(() => {
     if (!transaction) return {}
@@ -60,13 +58,6 @@ export default function TransactionCardPage() {
     return groups
   }, [transaction, allAttributes])
 
-  console.log(groupedAttributes)
-
-
-  // todo Вот здесь дефект, нужно сработки правил брать из транзакции
-  const triggeredRules = useMemo(() => {
-    return [...rules].sort((a, b) => a.priority - b.priority).slice(0, 3)
-  }, [rules])
 
   if (!transaction) {
     return (
@@ -115,22 +106,22 @@ export default function TransactionCardPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Сработавшие правила</CardTitle>
+                <CardTitle>Сработавшее правило</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {triggeredRules.map((rule, index) => (
+                  {!!rule &&
                     <div
                       key={rule.id}
                       className="flex items-center justify-between rounded-lg border p-3 hover:bg-accent/50 transition-colors"
                     >
                       <div className="flex items-center gap-3">
-                        <span className={`text-sm ${index === 0 ? "font-bold" : ""}`}>{rule.name}</span>
+                        <span className="text-sm font-bold">{rule.name}</span>
                         <span className="text-xs text-muted-foreground">Приоритет: {rule.priority}</span>
                       </div>
                       <ActionBadge action={rule.recommended_action} />
                     </div>
-                  ))}
+                  }
                 </div>
               </CardContent>
             </Card>

@@ -27,7 +27,8 @@ export function FieldWithCopy({textToCopy}: FieldWithCopyProps) {
                   });
                 }
               }}>
-        <Copy size={16}/></button>
+        {!!textToCopy && <Copy size={16}/>}
+      </button>
     </div>
   )
 }

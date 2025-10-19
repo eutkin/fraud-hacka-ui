@@ -38,9 +38,12 @@ const mockTransactions = Array.from({ length: 50 }, (_, i) => {
     "device_hash": generateRandomString(32), // Идентификатор устройства
     "ip_address": `${randomInt(10, 127)}.${randomInt(10, 127)}.${randomInt(10, 127)}.${randomInt(10, 127)}`,
     "velocity_score": -0.21,
-    "location": "Moscow"
+    "location": "Moscow",
+    "main_rule_id": randomInt(0, 100) > 70 ? "r1a2b3c4-d5e6-f7g8-h9i0-j1k2l3m4n5o6" : null
   }
 })
+
+export const MOCK_TRANSACTIONS = mockTransactions
 
 export async function GET() {
   return NextResponse.json(mockTransactions)
