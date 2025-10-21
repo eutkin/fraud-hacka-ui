@@ -19,7 +19,7 @@ import {
   fetchCorrelations,
   fetchAttributes,
   fetchCorrelationFunctions,
-  updateCorrelation,
+  updateCorrelation, fetchCorrelationById,
 } from "@/lib/api"
 import { validateCorrelationName, validateCondition, validateTimeWindow } from "@/lib/validation"
 import { useToast } from "@/hooks/use-toast"
@@ -33,9 +33,9 @@ export default function CorrelationEditPage() {
   const { toast } = useToast()
   const id = params.id as string
 
-  const { data: correlations = [] } = useQuery({
-    queryKey: ["correlations"],
-    queryFn: fetchCorrelations,
+  const { data: correlation, isLoading } = useQuery({
+    queryKey: ["correlations", "correlation-by-id"],
+    queryFn: () => fetchCorrelationById(id),
   })
 
   const { data: attributes = [] } = useQuery({
@@ -53,13 +53,29 @@ export default function CorrelationEditPage() {
     queryFn: fetchCorrelationFunctions,
   })
 
-  const correlation = correlations.find((c) => c.id === id)!!
+  if (isLoading) {
+    return <div>Загрузка корреляции...</div>;
+  }
+
+  if (!correlation) {
+    return (
+      <ProtectedRoute>
+        <div className="flex min-h-screen flex-col">
+          <AppHeader />
+          <main className="flex-1 w-full py-6 px-4">
+            <p>Корреляция не найдена</p>
+          </main>
+          <AppFooter />
+        </div>
+      </ProtectedRoute>
+    )
+  }
 
   const [name, setName] = useState(correlation.name)
-  const [calculationFunction, setCalculationFunction] = useState(correlation.calculation_function)
-  const [corrAttribute, setCorrAttribute] = useState(correlation.corr_attribute)
-  const [timeWindowSeconds, setTimeWindowSeconds] = useState(correlation.time_window_seconds)
-  const [historyFilter, setHistoryFilter] = useState<ConditionNode>(correlation.history_filter)
+  const [calculationFunction, setCalculationFunction] = useState(correlation.calculationFunction)
+  const [corrAttribute, setCorrAttribute] = useState(correlation.corrAttribute)
+  const [timeWindowSeconds, setTimeWindowSeconds] = useState(correlation.timeWindowSeconds)
+  const [historyFilter, setHistoryFilter] = useState<ConditionNode>(correlation.historyFilter)
 
   const [nameError, setNameError] = useState<string | null>(null)
   const [functionError, setFunctionError] = useState<string | null>(null)
@@ -69,17 +85,16 @@ export default function CorrelationEditPage() {
   useEffect(() => {
     if (correlation) {
       setName(correlation.name)
-      setCalculationFunction(correlation.calculation_function)
-      setCorrAttribute(correlation.corr_attribute)
-      setTimeWindowSeconds(correlation.time_window_seconds)
-      setHistoryFilter(correlation.history_filter)
+      setCalculationFunction(correlation.calculationFunction)
+      setCorrAttribute(correlation.corrAttribute)
+      setTimeWindowSeconds(correlation.timeWindowSeconds)
+      setHistoryFilter(correlation.historyFilter)
     }
   }, [correlation])
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => updateCorrelation(id, data),
-    onSuccess: (data) => {
-      console.log("[v0] Correlation updated, id:", data.id)
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["correlations"] })
       toast({
         title: "Успешно",
@@ -149,20 +164,6 @@ export default function CorrelationEditPage() {
     })
   }
 
-  if (!correlation) {
-    return (
-      <ProtectedRoute>
-        <div className="flex min-h-screen flex-col">
-          <AppHeader />
-          <main className="flex-1 w-full py-6 px-4">
-            <p>Корреляция не найдена</p>
-          </main>
-          <AppFooter />
-        </div>
-      </ProtectedRoute>
-    )
-  }
-
   return (
     <ProtectedRoute>
       <div className="flex min-h-screen flex-col">
@@ -221,7 +222,7 @@ export default function CorrelationEditPage() {
                   <div className="space-y-2">
                     <Label className="text-base font-semibold">Атрибут Корреляции</Label>
                     <div className="text-sm text-muted-foreground">
-                      {corrAttributes.find((a) => a.id === corrAttribute)?.name || corrAttribute} (не редактируется)
+                      {corrAttributes.find((a) => a.name === corrAttribute)?.name || corrAttribute} (не редактируется)
                     </div>
                   </div>
                 </div>

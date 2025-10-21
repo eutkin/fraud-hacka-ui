@@ -37,9 +37,9 @@ export default function CreateCorrelationPage() {
       {
         type: "leaf",
         id: uuidv4(),
-        left: "",
+        leftOperand: "",
         operator: "=",
-        right: "",
+        rightOperand: "",
       },
     ],
   })
@@ -136,10 +136,10 @@ export default function CreateCorrelationPage() {
 
     createMutation.mutate({
       name,
-      calculation_function: calculationFunction,
-      corr_attribute: corrAttribute,
-      time_window_seconds: timeWindowSeconds,
-      history_filter: historyFilter,
+      calculationFunction: calculationFunction,
+      corrAttribute: corrAttribute,
+      timeWindowSeconds: timeWindowSeconds,
+      historyFilter: historyFilter,
     })
   }
 

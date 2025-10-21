@@ -49,7 +49,7 @@ export default function CorrelationsPage() {
   const filteredData = correlations.filter(
     (item) =>
       item.name.toLowerCase().includes(nameFilter.toLowerCase()) &&
-      item.calculation_function.toLowerCase().includes(functionFilter.toLowerCase()),
+      item.calculationFunction.toLowerCase().includes(functionFilter.toLowerCase()),
   )
 
   const columns: Column<Correlation>[] = [

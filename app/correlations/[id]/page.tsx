@@ -10,17 +10,18 @@ import {Label} from "@/components/ui/label"
 import {Button} from "@/components/ui/button"
 import {ConditionBuilder} from "@/components/condition-builder"
 import {TimeWindowInput} from "@/components/time-window-input"
-import {fetchCorrelations, fetchAttributes} from "@/lib/api"
+import {fetchCorrelations, fetchAttributes, fetchCorrelationById} from "@/lib/api"
 import {ArrowLeft, Pencil} from "lucide-react"
+import type React from "react";
 
 export default function CorrelationCardPage() {
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
 
-  const {data: correlations = []} = useQuery({
-    queryKey: ["correlations"],
-    queryFn: fetchCorrelations,
+  const {data: correlation, isLoading} = useQuery({
+    queryKey: ["correlations", "correlation-by-id"],
+    queryFn: () => fetchCorrelationById(id),
   })
 
   const {data: attributes = []} = useQuery({
@@ -28,9 +29,35 @@ export default function CorrelationCardPage() {
     queryFn: () => fetchAttributes(),
   })
 
-  const correlation = correlations.find((c) => c.id === id)
+  if (isLoading) {
+    return (
+      <ProtectedRoute>
+        <div className="flex min-h-screen flex-col">
+          <AppHeader />
+          <main className="flex-1 w-full py-6 px-4">
+            <p>Корреляция загружается</p>
+          </main>
+          <AppFooter />
+        </div>
+      </ProtectedRoute>
+    )
+  }
 
-  const corrAttribute = attributes.find((attr) => attr.name === correlation?.corr_attribute)
+  if (!correlation) {
+    return (
+      <ProtectedRoute>
+        <div className="flex min-h-screen flex-col">
+          <AppHeader />
+          <main className="flex-1 w-full py-6 px-4">
+            <p>Корреляция не найдена</p>
+          </main>
+          <AppFooter />
+        </div>
+      </ProtectedRoute>
+    )
+  }
+
+  const corrAttribute = attributes.find((attr) => attr.name === correlation?.corrAttribute)
 
   if (!correlation) {
     return (
@@ -86,18 +113,18 @@ export default function CorrelationCardPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-base">Функция расчета</Label>
-                  <p className="text-sm text-muted-foreground">{correlation.calculation_function}</p>
+                  <p className="text-sm text-muted-foreground">{correlation.calculationFunction}</p>
                 </div>
 
                 <div className="space-y-2">
                   <Label className="text-base">Атрибут Корреляции</Label>
-                  <p className="text-sm text-muted-foreground">{corrAttribute?.name || correlation.corr_attribute}</p>
+                  <p className="text-sm text-muted-foreground">{corrAttribute?.name || correlation.corrAttribute}</p>
                 </div>
 
                 <div className="space-y-2">
                   <Label className="text-base">Исторический фильтр</Label>
                   <div className="mt-2">
-                    <ConditionBuilder value={correlation.history_filter} onChange={() => {
+                    <ConditionBuilder value={correlation.historyFilter} onChange={() => {
                     }} attributes={attributes} readOnly/>
                   </div>
                 </div>
@@ -109,7 +136,7 @@ export default function CorrelationCardPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <TimeWindowInput value={correlation.time_window_seconds || 0} onChange={() => {
+                  <TimeWindowInput value={correlation.timeWindowSeconds || 0} onChange={() => {
                   }} readOnly/>
                 </div>
               </CardContent>

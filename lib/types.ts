@@ -1,6 +1,6 @@
 export interface Attribute {
   name: string
-  type: "string" | "int" | "float"
+  type: "string" | "int" | "float" | "bool"
   corr: boolean
   group: "О клиенте" | "Об устройстве" | "О получателе" | "Остальное"
   system: boolean
@@ -9,10 +9,10 @@ export interface Attribute {
 export interface Correlation {
   id: string
   name: string
-  calculation_function: string
-  corr_attribute: string
-  time_window_seconds: number // Added time window field
-  history_filter: ConditionNode
+  calculationFunction: string
+  corrAttribute: string
+  timeWindowSeconds: number
+  historyFilter: ConditionNode
 }
 
 export interface CorrelationFunction {
@@ -22,7 +22,7 @@ export interface CorrelationFunction {
 
 export interface Rule {
   id: string
-  number: number | undefined,
+  number: number | undefined
   name: string
   priority: number
   recommended_action: "ALLOW" | "DENY" | "REVIEW"
@@ -39,14 +39,14 @@ export type ConditionNode = {
 export type ConditionLeaf = {
   type: "leaf"
   id: string
-  left: string
-  operator: ">" | "<" | "=" | "!="
-  right: string
+  leftOperand: string // Переименовано из left
+  operator: ">" | "<" | "=" | "!=" | "<=" | ">=" // Добавлены <= и >=
+  rightOperand: string // Переименовано из right
 }
 
 export type Transaction = {
   id: string
   timestamp: string
   main_rule_id: string
-  [key: string]: string | number
+  [key: string]: string | number | boolean
 }
